@@ -1,0 +1,8 @@
+---
+- hosts: debug
+  become: yes
+  vars_files:
+    - variables.yml
+  tasks:
+    - name: Copying flannel cni manifest
+      copy: src=../k8s-resource/kube-flannel.yml dest=kube-flannel.yml

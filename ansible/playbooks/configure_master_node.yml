@@ -1,0 +1,70 @@
+---
+- hosts: kubernetes_master_nodes
+  become: yes
+  vars_files:
+  - variables.yml
+  - versions.yml
+  tasks:
+  - name: Pulling images required for setting up a Kubernetes cluster
+    shell: kubeadm config images pull
+
+  - name: Initializing Kubernetes cluster
+    shell: kubeadm init --pod-network-cidr={{cidr_v}} --apiserver-cert-extra-sans=127.0.0.1
+    register: output
+
+  - name: Enabling the kubelet service
+    shell: |
+      systemctl enable kubelet
+
+  - name: Storing Logs and Generated token for future purpose.
+    local_action: copy content={{ output.stdout }} dest={{ token_file }}
+    become: False
+
+  - name: Copying required files
+    shell: |
+      mkdir -p {{user_home_dir}}/.kube
+      cp -f /etc/kubernetes/admin.conf {{user_home_dir}}/.kube/config
+      chown 1000:1000 {{user_home_dir}}/.kube/config
+
+  - name: Adding calico operator 
+    become: False
+    shell: |
+      kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v{{calico_version}}/manifests/tigera-operator.yaml
+  
+  - name: Copying calico custom resource yaml
+    copy: src=../k8s-resource/calico.yaml dest=calico.yaml
+
+  - name: Pause while calico pods are starting up
+    pause:
+      seconds: 25
+
+  - name: Creating calico
+    become: False
+    shell: |
+      kubectl create -f calico.yaml
+
+  - name: Get pods information
+    shell: kubectl get pods --all-namespaces
+    register: result
+    become: False
+    ignore_errors: true
+
+  - name: Print pods information
+    debug:
+      var: result.stdout_lines
+
+  - name: Pause while calico pods are starting up
+    pause:
+      seconds: 90
+
+  - name: Get pods information
+    shell: kubectl get pods --all-namespaces
+    register: result
+    become: False
+    ignore_errors: true
+
+  - name: Print pods information
+    debug:
+      var: result.stdout_lines
+
+
