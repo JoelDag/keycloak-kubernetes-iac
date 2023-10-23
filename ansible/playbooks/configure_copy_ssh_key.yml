@@ -1,0 +1,22 @@
+---
+- hosts: jumphosts
+  become: yes
+  vars_files:
+  - variables.yml
+  tasks:
+  
+  - name: Check if file exists using shell module
+    shell: test -f "{{user_home_dir}}/.ssh/jumphost"
+    register: file_status
+    ignore_errors: true
+  
+  - name: Creating ssh key
+    shell: ssh-keygen -t rsa -b 4096 -N "" -f ~/.ssh/jumphost
+    become: False
+    when: file_status.rc == 1
+
+  - name: Fetching jumphosts public key
+    fetch:
+      src: "{{user_home_dir}}/.ssh/jumphost.pub" 
+      dest: ../jumphost-ssh-pub/jumphost.pub
+      flat: true

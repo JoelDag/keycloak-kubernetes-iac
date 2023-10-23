@@ -1,0 +1,3 @@
+---
+- import_playbook: ../playbooks/configure_jumphost.yml
+- import_playbook: ../playbooks/configure_copy_ssh_key.yml

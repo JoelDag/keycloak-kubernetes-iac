@@ -31,6 +31,7 @@ worker_ports:
 
 user_home_dir: "/home/{{hostvars[inventory_hostname].ansible_ssh_user}}"
 token_file: join_token
+git_user: mthoma
 
 
  

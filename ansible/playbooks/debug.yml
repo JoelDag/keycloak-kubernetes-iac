@@ -4,5 +4,6 @@
   vars_files:
     - variables.yml
   tasks:
-    - name: Copying flannel cni manifest
-      copy: src=../k8s-resource/kube-flannel.yml dest=kube-flannel.yml
+  
+  - name: Copying public keys
+    copy: src=../ssh-depot/public-keys.pub dest={{user_home_dir}}/.ssh/authorized_keys 

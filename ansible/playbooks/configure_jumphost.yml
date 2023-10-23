@@ -1,0 +1,52 @@
+---
+- hosts: jumphosts
+  become: yes
+  vars_files:
+  - variables.yml
+  - versions.yml
+  - vault.yml
+  tasks:
+  - name: Creating a repository file for Kubernetes
+    file:
+     path: /etc/yum.repos.d/kubernetes.repo
+     state: touch
+
+  - name: Adding repository details in Kubernetes repo file.
+    blockinfile:
+     path: /etc/yum.repos.d/kubernetes.repo
+     block: |
+      [kubernetes]
+      name=Kubernetes
+      baseurl=https://packages.cloud.google.com/yum/repos/kubernetes-el7-x86_64
+      enabled=1
+      gpgcheck=1
+      repo_gpgcheck=1
+      gpgkey=https://packages.cloud.google.com/yum/doc/yum-key.gpg https://packages.cloud.google.com/yum/doc/rpm-package-key.gpg
+
+  - name: Installing required yum packages
+    yum:
+      name:
+        - vim
+        - git
+        - python39
+        - kubectl
+      state: present
+  
+  - name: Installing python packages  
+    shell: |
+       pip3 install pipx
+       python3 -m pipx ensurepath
+       pipx install --include-deps ansible
+       pipx ensurepath
+    become: False
+  
+  - name: Creating .kube
+    shell: |
+      mkdir -p {{user_home_dir}}/.kube
+
+  - name: Copying public keys
+    copy: src=../ssh-depot/public-keys.pub dest={{user_home_dir}}/.ssh/authorized_keys
+
+  - name: Clonig ansible playbook repo
+    shell: git clone https://{{git_user}}:{{moritz_git_pwd}}@site.example.org/studarbeiten/studarb-23-24/openstack-keycloak-23.git
+  
