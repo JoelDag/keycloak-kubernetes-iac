@@ -1,3 +1,9 @@
-run junpost init 
+# Initializing new Kubernetes cluster with ansible
 
-ansible-playbook -v local/init_jumphost.yml --ask-vault-pass 
+## Prerequisites
+
+- Install ansible locally
+  
+## Procedure
+
+### Setup jumphost

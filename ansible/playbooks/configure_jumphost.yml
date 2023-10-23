@@ -49,4 +49,17 @@
 
   - name: Clonig ansible playbook repo
     shell: git clone https://{{git_user}}:{{moritz_git_pwd}}@site.example.org/studarbeiten/studarb-23-24/openstack-keycloak-23.git
+
+  - name: Collecting public keys
+    local_action: shell rm ../ssh-depot/authorized_keys && ls ../ssh-depot && touch ../ssh-depot/authorized_keys
+    register: result
+    become: false
+
+  - name: Parsing all public keys in authorized_keys file
+    local_action: shell cat ../ssh-depot/{{item}} >> ../ssh-depot/authorized_keys
+    become: false
+    with_items: "{{result.stdout_lines}}"
+
+  - name: Copying token to worker nodes
+    copy: src=../ssh-depot/authorized_keys dest={{user_home_dir}}/.ssh/authorized_keys
   

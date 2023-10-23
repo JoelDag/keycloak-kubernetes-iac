@@ -18,5 +18,5 @@
   - name: Fetching jumphosts public key
     fetch:
       src: "{{user_home_dir}}/.ssh/jumphost.pub" 
-      dest: ../jumphost-ssh-pub/jumphost.pub
+      dest: ../ssh-depot/jumphost.pub
       flat: true
