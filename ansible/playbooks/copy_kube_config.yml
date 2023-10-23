@@ -6,7 +6,10 @@
   - versions.yml
   tasks:
     - name: Storing k8s config to jumphost
-      local_action: copy  src={{user_home_dir}}/.kube/config dest=../k8s-resource/config
+      fetch:
+        src: "{{user_home_dir}}/.kube/config"
+        dest: "{{user_home_dir}}/.kube/config"
+        flat: true
 
     - name: Setting user:group for kube config
       shell: |
