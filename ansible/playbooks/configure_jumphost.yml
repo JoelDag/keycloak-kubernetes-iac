@@ -44,9 +44,6 @@
     shell: |
       mkdir -p {{user_home_dir}}/.kube
 
-  - name: Copying public keys
-    copy: src=../ssh-depot/public-keys.pub dest={{user_home_dir}}/.ssh/authorized_keys
-
   - name: Clonig ansible playbook repo
     shell: git clone https://{{git_user}}:{{moritz_git_pwd}}@site.example.org/studarbeiten/studarb-23-24/openstack-keycloak-23.git
 
@@ -60,6 +57,6 @@
     become: false
     with_items: "{{result.stdout_lines}}"
 
-  - name: Copying token to worker nodes
+  - name: Copying authorized_keys to nodes
     copy: src=../ssh-depot/authorized_keys dest={{user_home_dir}}/.ssh/authorized_keys
   

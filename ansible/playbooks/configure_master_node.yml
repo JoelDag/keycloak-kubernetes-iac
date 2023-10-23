@@ -16,9 +16,8 @@
     shell: |
       systemctl enable kubelet
 
-  - name: Storing Logs and Generated token for future purpose.
+  - name: Storing join token file 
     local_action: copy content={{ output.stdout }} dest={{ token_file }}
-    become: False
 
   - name: Copying required files
     shell: |
