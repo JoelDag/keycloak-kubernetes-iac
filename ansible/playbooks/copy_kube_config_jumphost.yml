@@ -1,0 +1,18 @@
+---
+- hosts: kubernetes_master_nodes
+  become: yes
+  vars_files:
+  - variables.yml
+  - versions.yml
+  tasks:
+
+  - name: Storing k8s config to jumphost
+    shell: cat {{user_home_dir}}/.kube/config
+    register: result
+
+  - name: Storing k8s config to jumphost
+    local_action: copy content={{result.stdout}} des={{user_home_dir}}/.kube/config 
+      
+  - name: Setting user:group for kube config
+    shell: |
+      chown 1000:1000 {{user_home_dir}}/.kube/config

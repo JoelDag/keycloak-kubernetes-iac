@@ -45,7 +45,9 @@
       mkdir -p {{user_home_dir}}/.kube
 
   - name: Clonig ansible playbook repo
-    shell: git clone https://{{git_user}}:{{moritz_git_pwd}}@site.example.org/studarbeiten/studarb-23-24/openstack-keycloak-23.git
+    shell: |
+      git clone https://{{git_user}}:{{moritz_git_pwd}}@site.example.org/studarbeiten/studarb-23-24/openstack-keycloak-23.git
+      git config --global --add safe.directory /home/user/openstack-keycloak-23
 
   - name: Collecting public keys
     local_action: shell rm ../ssh-depot/authorized_keys && ls ../ssh-depot && touch ../ssh-depot/authorized_keys

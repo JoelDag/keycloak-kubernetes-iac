@@ -1,0 +1,2 @@
+---
+- import_playbook: ../playbooks/copy_kube_config_local.yml
