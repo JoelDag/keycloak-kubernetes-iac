@@ -11,7 +11,7 @@
     register: result
 
   - name: Storing k8s config to jumphost
-    local_action: copy content={{result.stdout}} des={{user_home_dir}}/.kube/config 
+    local_action: copy content={{result.stdout}} dest={{user_home_dir}}/.kube/config 
       
   - name: Setting user:group for kube config
     shell: |

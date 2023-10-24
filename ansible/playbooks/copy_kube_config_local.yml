@@ -11,9 +11,14 @@
     register: result
 
   - name: Storing k8s config to jumphost
-    local_action: copy content={{result.stdout}} des={{user_home_dir}}/.kube/config 
+    local_action: copy content={{result.stdout}} dest=../k8s-resource/config
     become: False
+
+  - name: Ensure ip is set to localhost
+    local_action: 
+      module: lineinfile
+      path: ../k8s-resource/config
+      regexp: 'server: https://192.168.0'
+      line: "    server: https://127.0.0.1:6443"
+    become: false 
       
-  - name: Setting user:group for kube config
-    shell: |
-      chown 1000:1000 {{user_home_dir}}/.kube/config  

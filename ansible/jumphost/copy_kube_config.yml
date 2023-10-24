@@ -1,2 +1,2 @@
 ---
-- import_playbook: ../playbooks/copy_kube_config_local.yml
+- import_playbook: ../playbooks/copy_kube_config_jumphost.yml
