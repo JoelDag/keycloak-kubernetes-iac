@@ -5,6 +5,7 @@
 - Install ansible locally
 - Password for ansible vault
 - CentOS 8 Image in Open Stack
+- Insert necessery public keys in ./ssh-depot. (One key in one file. Add an return after key line)
   
 ## Procedure
 

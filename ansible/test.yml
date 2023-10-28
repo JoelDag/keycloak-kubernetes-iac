@@ -1,0 +1,27 @@
+---
+- hosts: localhost
+  tasks:
+  - name: test
+    shell: pip3 list
+    register: result
+  - name: test 
+    debug:
+      msg: "{{result}}"
+      
+
+  - name: Create a new instance with metadata and attaches it to a network
+    os_server:
+      state: present
+      auth:
+        auth_url: https://site.example.org:5000
+        username: mthoma
+        password: REDACTED
+        project_name: pilot
+      name: test-1-1
+      image: 8b5c173e-3fd8-4629-b604-c58f3e36c249
+      key_name: MacBook15
+      timeout: 200
+      flavor: 4
+      nics:
+        - net-id: 6a30693e-1432-44fa-930d-5a828ea678de
+        - net-name: Private
