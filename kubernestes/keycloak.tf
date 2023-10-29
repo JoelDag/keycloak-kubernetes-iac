@@ -33,7 +33,7 @@ resource "helm_release" "keycloak" {
   }
   set {
     name  = "externalDatabase.host"
-    value = "192.0.2.20"
+    value = "203.0.113.5"
   }
   set {
     name  = "externalDatabase.port"
