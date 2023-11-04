@@ -2,7 +2,7 @@
 - hosts: kubernetes_worker_nodes
   become: yes
   vars_files:
-  - variables.yml
+  - ../vars/variables.yml
   tasks:
   
   - name: Check if file exists using shell module
@@ -11,7 +11,7 @@
     ignore_errors: true
     
   - name: Copying token to worker nodes
-    copy: src={{ token_file }} dest=join_token
+    copy: src=../vars/{{ token_file }} dest=join_token
     when: file_status.rc == 1
 
   - name: Joining worker nodes with kubernetes master

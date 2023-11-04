@@ -1,0 +1,75 @@
+---
+- hosts: localhost
+  vars_files:
+  - ../vars/names.yml
+  - ../vars/config.yml
+  - ../vars/variables.yml
+  
+  tasks:
+    - name: Removing worker nodes
+      os_server: 
+        name: "{{worker_node_name}}{{item}}"
+        state: absent
+      with_sequence: start=1 end={{worker_nodes_amount}}
+    
+    - name: Removing master node
+      os_server: 
+        name: "{{master_node_name}}"
+        state: absent
+    
+    - name: Removing jumphost node
+      os_server: 
+        name: "{{jumphost_name}}"
+        state: absent
+  
+    - name: Removing database node
+      os_server: 
+        name: "{{postgresql_name}}"
+        state: absent
+  
+    - name: Removing master security group
+      os_security_group:
+        name: "{{ master_security_group }}"
+        state: absent
+    
+    - name: Removing worker security group
+      os_security_group:
+        name: "{{ worker_security_group }}"
+        state: absent
+
+    - name: Removing database security group
+      os_security_group:
+        name: "{{ postgresql_security_group }}"
+        state: absent
+
+    - name: Removing router
+      os_router:
+        name: "{{ router }}"
+        state: absent
+
+    - name: Removing subnet
+      os_subnet:
+        name: "{{ subnet_name }}"
+        state: absent
+
+    - name: Removing network
+      os_network:
+        name: private_k8s_network
+        state: absent
+
+
+    - name: Removing jumphosts ip address from local known_hosts file
+      lineinfile:
+        path: "{{local_known_host_path}}"
+        regexp: "^{{os_jumphost_ip}}"
+        state: absent
+      ignore_errors: yes 
+
+    - name: Removing database ip address from local known_hosts file
+      lineinfile:
+        path: "{{local_known_host_path}}"
+        regexp: "^{{os_postgres_ip}}"
+        state: absent
+      ignore_errors: yes 
+
+          

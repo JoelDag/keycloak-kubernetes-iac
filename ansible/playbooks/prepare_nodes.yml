@@ -2,9 +2,31 @@
 - hosts: kubernetes
   become: yes
   vars_files:
-  - variables.yml
-  - versions.yml
+  - ../vars/variables.yml
+  - ../vars/versions.yml
   tasks:
+  
+  - name: Disabling Swap on all nodes
+    shell: |
+      sed -i '/swap/d' /etc/fstab
+      swapoff -a
+
+  - name: Add IPs to /etc/hosts on master and workers
+    lineinfile:
+      dest: /etc/hosts
+      regexp: '.*{{ item }}$'
+      line: "{{ hostvars[item].ansible_host }} {{item}}"
+      state: present
+    when: hostvars[item].ansible_host is defined
+    with_items: "{{ groups.all }}"
+
+  - name: Setting inventory hostname
+    shell: hostnamectl set-hostname {{inventory_hostname}}
+
+  - name: Disabling SELinux
+    shell: |
+      setenforce 0
+      sed -i 's/^SELINUX=enforcing$/SELINUX=permissive/' /etc/selinux/config
 
   - name: Installing containerd
     shell: |

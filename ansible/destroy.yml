@@ -1,0 +1,2 @@
+---
+- import_playbook: playbooks/clean_up_open_stack.yml

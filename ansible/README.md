@@ -41,3 +41,11 @@ ansible-playbook  jumphost/init_cluster.yml
 ```sh
 ansible-playbook  local/copy_kube_config.yml
 ```
+
+installed:
+opensatck 
+postgres 
+
+ssh depot für postgres 
+get kube config 
+encryption db passw 

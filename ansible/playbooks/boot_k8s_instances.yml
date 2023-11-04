@@ -1,0 +1,68 @@
+---
+- hosts: localhost
+  vars_files:
+  - ../vars/names.yml
+  - ../vars/config.yml
+  - ../vars/variables.yml
+  tasks:
+    - name: Creating k8s master node
+      os_server: 
+        name: "{{ master_node_name }}"
+        security_groups: "{{master_security_group}}"
+        image: "{{ os_master_image }}"
+        key_name: "{{ os_key_pair_name }}"
+        flavor: "{{ os_master_flavor }}"
+        network: private_k8s_network
+        boot_from_volume: "{{os_master_boot_from_volume}}"
+        terminate_volume: "{{ os_terminate_volumes_on_delete }}"
+        volume_size: "{{ os_master_volume_size }}"
+        auto_ip: false
+        timeout: 300
+      register: "master"
+    
+    
+    - name: Creating k8s worker nodes
+      os_server: 
+        name: "{{ worker_node_name }}{{item}}"
+        security_groups: "{{worker_security_group}}"
+        image: "{{ os_worker_image }}"
+        key_name: "{{ os_key_pair_name }}"
+        flavor: "{{ os_worker_flavor }}"
+        network: private_k8s_network
+        boot_from_volume: "{{os_worker_boot_from_volume}}"
+        terminate_volume: "{{ os_terminate_volumes_on_delete }}"
+        volume_size: "{{ os_worker_volume_size }}"
+        auto_ip: false
+        timeout: 300
+      register: "instances"
+      with_sequence: start=1 end={{worker_nodes_amount}}
+
+
+    - name: Adding masters ip to inventory
+      add_host:
+        name: "{{master.server.addresses.private_k8s_network[0].addr}}"
+        groupname: kubernetes_master_nodes
+        ansible_ssh_user: "{{nodes_ssh_user}}"
+        ansible_ssh_private_key_file: "{{ssh_private_key_file}}"
+        ansible_ssh_common_args: '-o ProxyCommand="ssh -W %h:%p -q {{nodes_ssh_user}}@{{os_jumphost_ip}}"'
+
+
+    - name: Adding workers ips to inventory
+      add_host:
+        name: "{{item.server.addresses.private_k8s_network[0].addr}}"
+        groupname: kubernetes_worker_nodes
+        ansible_ssh_user: "{{nodes_ssh_user}}"
+        ansible_ssh_private_key_file: "{{ssh_private_key_file}}"
+        ansible_ssh_common_args: '-o ProxyCommand="ssh -W %h:%p -q {{nodes_ssh_user}}@{{os_jumphost_ip}}"'
+      with_items: "{{instances.results}}"
+
+- hosts: jumphosts
+  tasks:
+    - name: Wait during kubernetes nodes boot
+      wait_for:
+        host: "{{item}}"
+        port: 22
+        search_regex: OpenSSH
+      with_items: "{{groups.kubernetes}}"
+      
+

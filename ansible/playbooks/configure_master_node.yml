@@ -2,14 +2,15 @@
 - hosts: kubernetes_master_nodes
   become: yes
   vars_files:
-  - variables.yml
-  - versions.yml
+  - ../vars/variables.yml
+  - ../vars/versions.yml
+  - ../vars/config.yml
   tasks:
   - name: Pulling images required for setting up a Kubernetes cluster
     shell: kubeadm config images pull
 
   - name: Initializing Kubernetes cluster
-    shell: kubeadm init --pod-network-cidr={{cidr_v}} --apiserver-cert-extra-sans=127.0.0.1
+    shell: kubeadm init --pod-network-cidr={{k8s_cidr}} --apiserver-cert-extra-sans=127.0.0.1
     register: output
 
   - name: Enabling the kubelet service
@@ -17,13 +18,18 @@
       systemctl enable kubelet
 
   - name: Storing join token file 
-    local_action: copy content={{ output.stdout }} dest={{ token_file }}
+    local_action: copy content={{ output.stdout }} dest=../vars/{{ token_file }}
+    become: false
 
   - name: Copying required files
     shell: |
       mkdir -p {{user_home_dir}}/.kube
       cp -f /etc/kubernetes/admin.conf {{user_home_dir}}/.kube/config
       chown 1000:1000 {{user_home_dir}}/.kube/config
+
+  - name: Store kube config
+    shell: cat {{user_home_dir}}/.kube/config
+    register: "kube"
 
   - name: Adding calico operator 
     become: False
@@ -33,7 +39,7 @@
   - name: Copying calico custom resource yaml
     copy: src=../k8s-resource/calico.yaml dest=calico.yaml
 
-  - name: Pause while calico pods are starting up
+  - name: Pause while calico operator pods are starting up
     pause:
       seconds: 25
 
@@ -54,7 +60,7 @@
 
   - name: Pause while calico pods are starting up
     pause:
-      seconds: 90
+      seconds: 120
 
   - name: Get pods information
     shell: kubectl get pods --all-namespaces
@@ -66,4 +72,23 @@
     debug:
       var: result.stdout_lines
 
+- hosts: jumphosts
+  become: yes
+  vars_files:
+  - ../vars/variables.yml
+  - ../vars/versions.yml
+  - ../vars/config.yml
+  tasks:
+    - name: create .kube
+      shell: mkdir -p {{user_home_dir}}/.kube
+
+    - name: create kube config file 
+      file:
+        path: "{{user_home_dir}}/.kube/config"
+        state: touch
+
+    - name: store kube config in file
+      copy: 
+        content: "{{kube.stdout}}"
+        dest: "{{user_home_dir}}/.kube/config"
 

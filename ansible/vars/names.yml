@@ -1,0 +1,15 @@
+# kubernetes
+master_node_name: k8s-master
+worker_node_name: k8s-worker-
+jumphost_name: jumphost
+subnet_name: private-k8s-subnet
+router: k8s-router
+master_security_group: master-node
+worker_security_group: worker-node
+# postgresql
+postgresql_name: postgresql
+postgresql_security_group: postgresql-ports
+postgresql_db_name: keycloak
+postgresql_db_user_name: keycloak
+postgresql_db_user_password: "1234"
+os_postgres_network: private_k8s_network

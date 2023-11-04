@@ -1,8 +1,0 @@
----
-- import_playbook: ../playbooks/reset_nodes.yml
-- import_playbook: ../playbooks/configure_master_node.yml
-- import_playbook: ../playbooks/configure_worker_nodes.yml
-- import_playbook: ../playbooks/apply_ssh_depot.yml
-
-# doesn´t works properly, because network intreface is not starting corrctly after reset 
-# to rebuild successfully reinstanciate vm´s and use init-cluster.yml

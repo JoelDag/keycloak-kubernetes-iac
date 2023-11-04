@@ -2,9 +2,8 @@
 - hosts: jumphosts
   become: yes
   vars_files:
-  - variables.yml
-  - versions.yml
-  - vault.yml
+  - ../vars/variables.yml
+  - ../vars/versions.yml
   tasks:
   - name: Creating a repository file for Kubernetes
     file:
@@ -44,10 +43,6 @@
     shell: |
       mkdir -p {{user_home_dir}}/.kube
 
-  - name: Clonig ansible playbook repo
-    shell: |
-      git clone https://{{git_user}}:{{moritz_git_pwd}}@site.example.org/studarbeiten/studarb-23-24/openstack-keycloak-23.git
-      git config --global --add safe.directory /home/user/openstack-keycloak-23
 
   - name: Collecting public keys
     local_action: shell rm ../ssh-depot/authorized_keys && ls ../ssh-depot && touch ../ssh-depot/authorized_keys
@@ -61,4 +56,19 @@
 
   - name: Copying authorized_keys to nodes
     copy: src=../ssh-depot/authorized_keys dest={{user_home_dir}}/.ssh/authorized_keys
-  
+
+  - name: Check if file exists using shell module
+    shell: test -f "{{user_home_dir}}/.ssh/{{jumphost_pub_key_name}}"
+    register: file_status
+    ignore_errors: true
+    
+  - name: Creating ssh key
+    shell: ssh-keygen -t rsa -b 4096 -N "" -f ~/.ssh/{{jumphost_pub_key_name}}
+    become: False
+    when: file_status.rc == 1
+
+  - name: Fetching jumphosts public key
+    fetch:
+      src: "{{user_home_dir}}/.ssh/{{jumphost_pub_key_name}}.pub" 
+      dest: ../ssh-depot/{{jumphost_pub_key_name}}.pub
+      flat: true

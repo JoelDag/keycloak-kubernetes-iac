@@ -1,18 +1,37 @@
 ---
-- hosts: kubernetes
-  become: yes
+- hosts: localhost
   vars_files:
-    - variables.yml
-  tasks:
+    - ../vars/variables.yml
+  tasks: 
+  - name: test 
+    local_action: shell pwd
+    register: "test"
+    become: false
+
+  - name: debug
+    debug: 
+      msg: "{{test}}"
   
   - name: Collecting public keys
     local_action: shell rm ../ssh-depot/authorized_keys && ls ../ssh-depot && touch ../ssh-depot/authorized_keys
     register: result
-
+    become: false
+  
+  - name: debug
+    debug: 
+      msg: "{{result}}"
+  
   - name: Parsing all public keys in authorized_keys file
     local_action: shell cat ../ssh-depot/{{item}} >> ../ssh-depot/authorized_keys
     with_items: "{{result.stdout_lines}}"
+    become: false
 
+
+- hosts: kubernetes, postgresql
+  become: yes
+  vars_files:
+    - ../vars/variables.yml
+  tasks:
   - name: Copying authorized_keys to nodes
     copy: src=../ssh-depot/authorized_keys dest={{user_home_dir}}/.ssh/authorized_keys
 
