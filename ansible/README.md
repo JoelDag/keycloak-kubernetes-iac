@@ -4,6 +4,7 @@
 
 ### Local
 
+- VPN Connection to University Network must bne active
 - Change working directory to 'ansible'
 - Install ansible locally
 - Install openstacksdk
