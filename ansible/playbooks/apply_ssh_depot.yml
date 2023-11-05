@@ -27,13 +27,22 @@
     become: false
 
 
-- hosts: kubernetes, postgresql
+- hosts: kubernetes
   become: yes
   vars_files:
     - ../vars/variables.yml
   tasks:
   - name: Copying authorized_keys to nodes
     copy: src=../ssh-depot/authorized_keys dest={{user_home_dir}}/.ssh/authorized_keys
+
+- hosts: postgresql
+  become: yes
+  vars_files:
+    - ../vars/variables.yml
+    - ../vars/config.yml
+  tasks:
+  - name: Copying authorized_keys to nodes
+    copy: src=../ssh-depot/authorized_keys dest=/home/{{postgres_ssh_user}}/.ssh/authorized_keys
 
 
   

@@ -2,50 +2,90 @@
 
 ## Prerequisites
 
+### Local
+
+- Change working directory to 'ansible'
 - Install ansible locally
-- Password for ansible vault
-- CentOS 8 Image in Open Stack
-- Insert necessery public keys in ./ssh-depot. (One key in one file. Add an return after key line)
-  
+- Install openstacksdk
+
+```sh
+pip install openstacksdk
+```
+
+- Install ansible collection openstack.cloud
+
+```sh
+ansible-galaxy collection install openstack.cloud
+```
+
+- Install ansible collection community.postgresql
+
+```sh
+ansible-galaxy collection install community.postgresql
+```
+
+- Insert necessery public keys in ./ssh-depot. (One key in one file. Add a return after key line)
+- The following enviroment variables must be set and availible for ansible
+
+```env
+OS_AUTH_URL=https://site.example.org:5000
+OS_PROJECT_ID=00000000000000000000000000000000
+OS_PROJECT_NAME=pilot
+OS_USER_DOMAIN_NAME=Default
+OS_PROJECT_DOMAIN_ID=default
+OS_USERNAME=YOUR_USERNAME
+OS_PASSWORD=YOUR_PASSWORD
+OS_REGION_NAME=RegionOne
+OS_INTERFACE=public
+OS_IDENTITY_API_VERSION=3
+```
+
+- The following required variables must be set
+
+```yml
+ssh_private_key_file: REDACTED
+local_known_host_path: PATH_TO_LOCAL_KNOWN_HOSTS_FILE
+os_key_pair_name: NAME_OF_SSH_KEY_PAIR_PROVIDED_IN_OPEN_STACK
+```
+
+
+### Open Stack
+
+- In config.yml defined images must be availible in Open Stack
+- In config.yml defined flavours must be availible in Open Stack
+
 ## Procedure
 
-### Overview
+If cluster is already initialized, you can fetch the kube config with the following command. Will be availible in k8s-resource.
 
-All playbooks located in .local are executeable from loacal machine, all playbooks located in .jumphost should only be executed from jumphost
-
-1. Instanciate jumphost and associate floating ip
-2. Set jumphost ip in hosts file
-3. Run init_jumphost playbook
-
-```sh
-ansible-playbook  local/init_jumphost.yml --ask-vault-pass  
+```sh 
+ansible-playbook  get_access.yml 
 ```
 
-4. Instanciate master and worker nodes using the jumphosts public key located in ./ssh-depot/example-open-stack-rsa.pub
-5. Ssh into jumphost
-6. Set master and worker nodes ips in ./hosts via vim
-7. Change directory to openstack-keycloak-23/ansible
+With ssh_tunnel.sh you can start an SSH tunnel for accessing cluster via kubectl or terraform.
+
+### If cluster is not initialized
+
+Run playbook for cluster initialization (password for postgresql.yml config required)
 
 ```sh
-cd openstack-keycloak-23/ansible
+ansible-playbook  init.yml --ask-vault-pass  
 ```
 
-8. Run init_cluster playbook
+Afterwards you can deploy kubernetes infrstructure with terraform
 
-```sh
-ansible-playbook  jumphost/init_cluster.yml  
+[Deploy Kubernetes Ressources](../kubernestes/README.md)
+
+## Edit Postgresql Config
+
+Decrypt postgresql.yml
+
+```sh 
+ansible-vault decrypt postgresql.yml
 ```
 
-9. (optional) Run copy_kube_config playbook for accessing cluster via kubectl from local machine over ssh tunnel
+Encrypt postgresql.yml
 
-```sh
-ansible-playbook  local/copy_kube_config.yml
+```sh 
+ansible-vault encrypt postgresql.yml
 ```
-
-installed:
-opensatck 
-postgres 
-
-ssh depot für postgres 
-get kube config 
-encryption db passw 

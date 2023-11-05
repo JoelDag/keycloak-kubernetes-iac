@@ -33,7 +33,7 @@ resource "helm_release" "keycloak" {
   }
   set {
     name  = "externalDatabase.host"
-    value = "203.0.113.5"
+    value = "203.0.113.8"
   }
   set {
     name  = "externalDatabase.port"
@@ -45,11 +45,17 @@ resource "helm_release" "keycloak" {
   }
   set {
     name  = "externalDatabase.password"
-    value = "bitnami"
+    value = var.db_password
   }
   set {
     name  = "externalDatabase.database"
     value = "keycloak"
   }
 
+}
+
+variable "db_password" {
+  description = "Database database password for keycloak user, must be the same like decared in ansible/vars/posgresql.yml"
+  type        = string
+  sensitive   = true
 }

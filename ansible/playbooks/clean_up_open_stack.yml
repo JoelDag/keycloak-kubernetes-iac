@@ -5,6 +5,7 @@
   - ../vars/config.yml
   - ../vars/variables.yml
   
+  
   tasks:
     - name: Removing worker nodes
       os_server: 

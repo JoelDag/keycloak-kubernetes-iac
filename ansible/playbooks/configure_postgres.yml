@@ -4,7 +4,7 @@
   - ../vars/names.yml
   - ../vars/config.yml
   - ../vars/variables.yml
-  
+  - ../vars/postgresql.yml
   tasks:
     - name: Create postgres security group
       os_security_group:
@@ -61,6 +61,7 @@
   - ../vars/names.yml
   - ../vars/config.yml
   - ../vars/variables.yml
+  - ../vars/postgresql.yml
   tasks: 
         
 

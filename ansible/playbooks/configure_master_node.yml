@@ -27,10 +27,6 @@
       cp -f /etc/kubernetes/admin.conf {{user_home_dir}}/.kube/config
       chown 1000:1000 {{user_home_dir}}/.kube/config
 
-  - name: Store kube config
-    shell: cat {{user_home_dir}}/.kube/config
-    register: "kube"
-
   - name: Adding calico operator 
     become: False
     shell: |
@@ -71,24 +67,4 @@
   - name: Print pods information
     debug:
       var: result.stdout_lines
-
-- hosts: jumphosts
-  become: yes
-  vars_files:
-  - ../vars/variables.yml
-  - ../vars/versions.yml
-  - ../vars/config.yml
-  tasks:
-    - name: create .kube
-      shell: mkdir -p {{user_home_dir}}/.kube
-
-    - name: create kube config file 
-      file:
-        path: "{{user_home_dir}}/.kube/config"
-        state: touch
-
-    - name: store kube config in file
-      copy: 
-        content: "{{kube.stdout}}"
-        dest: "{{user_home_dir}}/.kube/config"
 

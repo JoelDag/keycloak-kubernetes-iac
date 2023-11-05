@@ -6,6 +6,6 @@
 - import_playbook: playbooks/prepare_nodes.yml
 - import_playbook: playbooks/configure_master_node.yml
 - import_playbook: playbooks/configure_worker_nodes.yml
-- import_playbook: playbooks/apply_ssh_depot.yml
 - import_playbook: playbooks/copy_kube_config_local.yml
 - import_playbook: playbooks/configure_postgres.yml
+- import_playbook: playbooks/apply_ssh_depot.yml

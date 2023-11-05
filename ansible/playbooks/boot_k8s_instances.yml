@@ -44,7 +44,7 @@
         groupname: kubernetes_master_nodes
         ansible_ssh_user: "{{nodes_ssh_user}}"
         ansible_ssh_private_key_file: "{{ssh_private_key_file}}"
-        ansible_ssh_common_args: '-o ProxyCommand="ssh -W %h:%p -q {{nodes_ssh_user}}@{{os_jumphost_ip}}"'
+        ansible_ssh_common_args: '-o ProxyCommand="ssh -W %h:%p -q  -i {{ssh_private_key_file}} {{nodes_ssh_user}}@{{os_jumphost_ip}}"'
 
 
     - name: Adding workers ips to inventory
@@ -53,8 +53,19 @@
         groupname: kubernetes_worker_nodes
         ansible_ssh_user: "{{nodes_ssh_user}}"
         ansible_ssh_private_key_file: "{{ssh_private_key_file}}"
-        ansible_ssh_common_args: '-o ProxyCommand="ssh -W %h:%p -q {{nodes_ssh_user}}@{{os_jumphost_ip}}"'
+        ansible_ssh_common_args: '-o ProxyCommand="ssh -W %h:%p -q -i {{ssh_private_key_file}} {{nodes_ssh_user}}@{{os_jumphost_ip}}"'
       with_items: "{{instances.results}}"
+
+    - name: Removing ssh tunnel file
+      file: 
+        path: ../k8s-resource/ssh_tunnel.sh
+        state: absent
+
+    - name: Inserting command
+      lineinfile: 
+        line: ssh -N -L 6443:{{master.server.addresses.private_k8s_network[0].addr}}:6443 -i {{ssh_private_key_file}} {{nodes_ssh_user}}@{{os_jumphost_ip}}
+        create: true
+        path: ../k8s-resource/ssh_tunnel.sh
 
 - hosts: jumphosts
   tasks:
