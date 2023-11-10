@@ -44,7 +44,7 @@
         groupname: kubernetes_master_nodes
         ansible_ssh_user: "{{nodes_ssh_user}}"
         ansible_ssh_private_key_file: "{{ssh_private_key_file}}"
-        ansible_ssh_common_args: '-o ProxyCommand="ssh -W %h:%p -q  -i {{ssh_private_key_file}} {{nodes_ssh_user}}@{{os_jumphost_ip}}"'
+        ansible_ssh_common_args: '-o ProxyCommand="ssh -W %h:%p -q  -i {{ssh_private_key_file}} {{nodes_ssh_user}}@{{os_jumphost_ip}}" -o StrictHostKeyChecking=no'
 
 
     - name: Adding workers ips to inventory
@@ -53,7 +53,7 @@
         groupname: kubernetes_worker_nodes
         ansible_ssh_user: "{{nodes_ssh_user}}"
         ansible_ssh_private_key_file: "{{ssh_private_key_file}}"
-        ansible_ssh_common_args: '-o ProxyCommand="ssh -W %h:%p -q -i {{ssh_private_key_file}} {{nodes_ssh_user}}@{{os_jumphost_ip}}"'
+        ansible_ssh_common_args: '-o ProxyCommand="ssh -W %h:%p -q -i {{ssh_private_key_file}} {{nodes_ssh_user}}@{{os_jumphost_ip}}" -o StrictHostKeyChecking=no'
       with_items: "{{instances.results}}"
 
     - name: Removing ssh tunnel file
