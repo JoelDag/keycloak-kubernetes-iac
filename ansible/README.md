@@ -4,7 +4,7 @@
 
 ### Local
 
-- VPN Connection to University Network must bne active
+- VPN Connection to University Network must be active
 - Change working directory to 'ansible'
 - Install ansible locally
 - Install openstacksdk
@@ -41,19 +41,59 @@ OS_INTERFACE=public
 OS_IDENTITY_API_VERSION=3
 ```
 
-- The following required variables must be set
+- The following required variables must be set in ./vars/config.yml
 
 ```yml
-ssh_private_key_file: REDACTED
 local_known_host_path: PATH_TO_LOCAL_KNOWN_HOSTS_FILE
 os_key_pair_name: NAME_OF_SSH_KEY_PAIR_PROVIDED_IN_OPEN_STACK
 ```
 
+- Configure in **./hosts** how much nodes should be created for the k8s cluster and which ip address will be associated with which node (hostnames schema should not be changed [k8s-master, k8s-worker-NUMBER])
+- Configure correct private key file with **ansible_ssh_private_key_file**
+
+#### Example with 3 nodes
+
+```sh
+[kubernetes_master_nodes]
+k8s-master ansible_host=203.0.113.12
+
+[kubernetes_worker_nodes]
+k8s-worker-1 ansible_host=203.0.113.23
+k8s-worker-2 ansible_host=203.0.113.16
+
+[postgresql]
+postgresql ansible_host=203.0.113.6
+
+[nginx]
+nginx ansible_host=203.0.113.9
+
+
+[kubernetes:children]
+kubernetes_worker_nodes
+kubernetes_master_nodes
+
+[kubernetes:vars]
+ansible_ssh_user=centos 
+ansible_ssh_private_key_file=~/.ssh/example-open_stack-rsa
+ 
+[ubuntu:children]
+postgresql
+nginx
+
+[ubuntu:vars]
+ansible_ssh_user=ubuntu 
+ansible_ssh_private_key_file=~/.ssh/example-open_stack-rsa
+
+[all:vars]
+ansible_ssh_common_args='-o UserKnownHostsFile=/dev/null'
+
+```
 
 ### Open Stack
 
 - In config.yml defined images must be availible in Open Stack
 - In config.yml defined flavours must be availible in Open Stack
+- In hosts defined public ips musst be availible in Open Stack
 
 ## Procedure
 
@@ -77,7 +117,7 @@ Afterwards you can deploy kubernetes infrstructure with terraform
 
 [Deploy Kubernetes Ressources](../kubernestes/README.md)
 
-## Edit Postgresql Config
+### Edit Postgresql Config
 
 Decrypt postgresql.yml
 

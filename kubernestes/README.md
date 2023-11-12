@@ -6,6 +6,7 @@
 - Install terraform
 - Password for keycloak database
 - Ensure configureable values are set correctly
+  - Database parameter in keycloak.yml
 - Kubernetes config must be availible in ../ansible/k8s-resource/config
   - You can fetch currect config using ../ansible/get-access.yml playbook
 - For accessing cluster via terraform a ssh tunnel must be active
@@ -25,4 +26,3 @@ Remove all kubernetes resources at once
 ```sh
 terraform destroy -auto-approve
 ```
-

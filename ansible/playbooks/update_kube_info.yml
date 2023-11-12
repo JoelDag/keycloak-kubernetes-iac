@@ -6,20 +6,7 @@
   - ../vars/names.yml
   - ../vars/config.yml
   tasks:
-
-  - name: Get k8s master vm info
-    openstack.cloud.server_info:
-      name: "{{master_node_name}}"
-    register: "master"
-
-  - name: Adding masters ip to inventory
-    add_host:
-      name: "{{master.servers[0].addresses.private_k8s_network[0].addr}}"
-      groupname: kubernetes_master_nodes
-      ansible_ssh_user: "{{nodes_ssh_user}}"
-      ansible_ssh_private_key_file: "{{ssh_private_key_file}}"
-      ansible_ssh_common_args: '-o ProxyCommand="ssh -W %h:%p -q  -i {{ssh_private_key_file}} {{nodes_ssh_user}}@{{os_jumphost_ip}}"'
-
+  
   - name: Removing ssh tunnel file
     file: 
       path: ../k8s-resource/ssh_tunnel.sh
@@ -27,7 +14,7 @@
 
   - name: Inserting command
     lineinfile: 
-      line: ssh -N -L 6443:{{master.servers[0].addresses.private_k8s_network[0].addr}}:6443 -i {{ssh_private_key_file}} {{nodes_ssh_user}}@{{os_jumphost_ip}}
+      line: ssh -N -i {{ssh_private_key_file}} -L 6443:localhost:6443 {{nodes_ssh_user}}@{{hostvars['k8s-master'].ansible_host}}
       create: true
       path: ../k8s-resource/ssh_tunnel.sh
 
