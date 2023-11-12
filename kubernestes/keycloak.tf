@@ -5,7 +5,7 @@ resource "kubernetes_namespace" "keycloak" {
 }
 
 resource "helm_release" "keycloak" {
-  depends_on = [kubernetes_namespace.keycloak]
+  depends_on = [kubernetes_namespace.keycloak, helm_release.nginx-ingress-controller, helm_release.cert-manager]
   name       = "keycloak"
   namespace  = "keycloak"
   repository = "https://charts.bitnami.com/bitnami"
@@ -33,7 +33,7 @@ resource "helm_release" "keycloak" {
   }
   set {
     name  = "externalDatabase.host"
-    value = "203.0.113.8"
+    value = "203.0.113.6"
   }
   set {
     name  = "externalDatabase.port"

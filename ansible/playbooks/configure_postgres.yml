@@ -36,22 +36,13 @@
         key_name: "{{ os_key_pair_name }}"
         flavor: "{{ os_postgres_flavor }}"
         network: private_k8s_network
-        floating_ips: "{{ os_postgres_ip }}"
+        floating_ips: "{{ hostvars[postgresql_name].ansible_host }}"
         timeout: 300
       register: "postgres"
-
-    
-    - name: Adding postgres to inventory
-      add_host:
-        name: postgres
-        ansible_host:  "{{os_postgres_ip}}"
-        groupname: postgresql
-        ansible_ssh_user: "{{postgres_ssh_user}}"
-        ansible_ssh_private_key_file: "{{ssh_private_key_file}}"
   
     - name: Wait during postgresql instance boot
       wait_for:
-        host: "{{os_postgres_ip}}"
+        host: "{{hostvars[postgresql_name].ansible_host}}"
         port: 22
         search_regex: OpenSSH
 

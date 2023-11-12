@@ -20,3 +20,5 @@
       cat join_token | tail -2 > out.sh
       sh out.sh
     when: file_status.rc == 1
+
+

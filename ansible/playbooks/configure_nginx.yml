@@ -1,0 +1,88 @@
+---
+- hosts: localhost
+  vars_files:
+  - ../vars/names.yml
+  - ../vars/config.yml
+  tasks:
+  - name: Create nginx security group
+    os_security_group:
+      name: "{{ nginx_security_group }}"
+
+  - name: Adding tcp ports to nginx security group
+    os_security_group_rule: 
+      security_group: "{{nginx_security_group}}"
+      protocol: tcp
+      port_range_min: "{{item}}"
+      port_range_max: "{{item}}"
+      remote_ip_prefix: 0.0.0.0/0
+    with_items:
+      - 22
+      - 80
+      - 443
+    
+  - name: Boot nginx instance
+    os_server: 
+      name: "{{ nginx_name }}"
+      security_groups: "{{nginx_security_group}}"
+      image: "{{ os_nginx_image }}"
+      boot_from_volume: false
+      key_name: "{{ os_key_pair_name }}"
+      flavor: "{{ os_nginx_flavor }}"
+      network: private_k8s_network
+      floating_ips: "{{ hostvars[nginx_name].ansible_host }}"
+      timeout: 300
+    register: "nginx"
+
+  - name: Wait during nginx instance boot
+    wait_for:
+      host: "{{ hostvars[nginx_name].ansible_host }}"
+      port: 22
+      search_regex: OpenSSH
+
+- hosts: nginx
+  become: true
+  vars_files:
+  - ../vars/config.yml
+  - ../vars/names.yml
+  tasks: 
+  - name: Install nginx
+    apt:
+      update_cache: true
+      name: nginx
+  
+  - name: Enable nginx in firewall
+    shell: ufw allow 'Nginx HTTP'
+
+  - name: configure nginx
+    shell: |
+      echo "      
+      server {
+        listen 80;
+        server_name {{cluster_domain}};
+        location / {
+          proxy_pass http://{{hostvars[worker_node_name_1].ansible_host}}:32080;
+          proxy_set_header Host \$host; 
+          }
+      }
+      #server {
+      #  listen 443;
+      #  server_name {{cluster_domain}};
+      #  location / {
+      #    proxy_pass http://{{hostvars[worker_node_name_1].ansible_host}}:32443;
+      #    proxy_set_header Host \$host; 
+      #    }
+      #}
+      " >> /etc/nginx/sites-enabled/default
+
+
+  - name: restart and enbale nginx
+    shell: |
+      systemctl restart nginx
+      systemctl enable nginx
+
+
+
+
+
+
+

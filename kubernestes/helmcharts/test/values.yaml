@@ -1,0 +1,16 @@
+---
+namespace: demo-app
+deploymentName: demo-js-app
+serviceName: demo-app-s
+ingressName: demo-app-i
+domain: demo.example.thoma.cloud
+
+deployment:
+  spec:
+    replicas: 1
+    template:
+      metadata:
+        labels:
+      spec:
+        containers:
+          image: m4thoma/demo-app:1.0

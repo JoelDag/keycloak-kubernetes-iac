@@ -7,7 +7,7 @@
   tasks:
     - name: Creating k8s master node
       os_server: 
-        name: "{{ master_node_name }}"
+        name: "k8s-master"
         security_groups: "{{master_security_group}}"
         image: "{{ os_master_image }}"
         key_name: "{{ os_key_pair_name }}"
@@ -16,14 +16,14 @@
         boot_from_volume: "{{os_master_boot_from_volume}}"
         terminate_volume: "{{ os_terminate_volumes_on_delete }}"
         volume_size: "{{ os_master_volume_size }}"
-        auto_ip: false
+        floating_ips: "{{hostvars['k8s-master'].ansible_host}}"
         timeout: 300
       register: "master"
     
     
     - name: Creating k8s worker nodes
       os_server: 
-        name: "{{ worker_node_name }}{{item}}"
+        name: "{{item}}"
         security_groups: "{{worker_security_group}}"
         image: "{{ os_worker_image }}"
         key_name: "{{ os_key_pair_name }}"
@@ -32,29 +32,11 @@
         boot_from_volume: "{{os_worker_boot_from_volume}}"
         terminate_volume: "{{ os_terminate_volumes_on_delete }}"
         volume_size: "{{ os_worker_volume_size }}"
-        auto_ip: false
+        floating_ips: "{{hostvars[item].ansible_host}}"
         timeout: 300
       register: "instances"
-      with_sequence: start=1 end={{worker_nodes_amount}}
-
-
-    - name: Adding masters ip to inventory
-      add_host:
-        name: "{{master.server.addresses.private_k8s_network[0].addr}}"
-        groupname: kubernetes_master_nodes
-        ansible_ssh_user: "{{nodes_ssh_user}}"
-        ansible_ssh_private_key_file: "{{ssh_private_key_file}}"
-        ansible_ssh_common_args: '-o ProxyCommand="ssh -W %h:%p -q  -i {{ssh_private_key_file}} {{nodes_ssh_user}}@{{os_jumphost_ip}}" -o StrictHostKeyChecking=no'
-
-
-    - name: Adding workers ips to inventory
-      add_host:
-        name: "{{item.server.addresses.private_k8s_network[0].addr}}"
-        groupname: kubernetes_worker_nodes
-        ansible_ssh_user: "{{nodes_ssh_user}}"
-        ansible_ssh_private_key_file: "{{ssh_private_key_file}}"
-        ansible_ssh_common_args: '-o ProxyCommand="ssh -W %h:%p -q -i {{ssh_private_key_file}} {{nodes_ssh_user}}@{{os_jumphost_ip}}" -o StrictHostKeyChecking=no'
-      with_items: "{{instances.results}}"
+      with_items: "{{hostvars}}"
+      when: '"kubernetes_worker_nodes" in hostvars[item].group_names'
 
     - name: Removing ssh tunnel file
       file: 
@@ -66,14 +48,14 @@
         line: ssh -N -L 6443:{{master.server.addresses.private_k8s_network[0].addr}}:6443 -i {{ssh_private_key_file}} {{nodes_ssh_user}}@{{os_jumphost_ip}}
         create: true
         path: ../k8s-resource/ssh_tunnel.sh
+      ignore_errors: true
 
-- hosts: jumphosts
-  tasks:
     - name: Wait during kubernetes nodes boot
       wait_for:
-        host: "{{item}}"
+        host: "{{hostvars[item].ansible_host}}"
         port: 22
         search_regex: OpenSSH
-      with_items: "{{groups.kubernetes}}"
+      with_items: "{{hostvars}}"
+      when: '"kubernetes" in hostvars[item].group_names'
       
 

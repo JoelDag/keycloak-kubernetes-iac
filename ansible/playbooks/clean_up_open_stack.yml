@@ -5,27 +5,21 @@
   - ../vars/config.yml
   - ../vars/variables.yml
   
-  
   tasks:
-    - name: Removing worker nodes
+    - name: Removing kubernetes nodes
       os_server: 
-        name: "{{worker_node_name}}{{item}}"
+        name: "{{item}}"
         state: absent
-      with_sequence: start=1 end={{worker_nodes_amount}}
+      with_items: "{{groups.kubernetes}}"
     
-    - name: Removing master node
-      os_server: 
-        name: "{{master_node_name}}"
-        state: absent
-    
-    - name: Removing jumphost node
-      os_server: 
-        name: "{{jumphost_name}}"
-        state: absent
-  
     - name: Removing database node
       os_server: 
         name: "{{postgresql_name}}"
+        state: absent
+  
+    - name: Removing nginx node
+      os_server: 
+        name: "{{nginx_name}}"
         state: absent
   
     - name: Removing master security group
@@ -43,6 +37,11 @@
         name: "{{ postgresql_security_group }}"
         state: absent
 
+    - name: Removing nginx security group
+      os_security_group:
+        name: "{{ nginx_security_group }}"
+        state: absent
+
     - name: Removing router
       os_router:
         name: "{{ router }}"
@@ -57,20 +56,5 @@
       os_network:
         name: private_k8s_network
         state: absent
-
-
-    - name: Removing jumphosts ip address from local known_hosts file
-      lineinfile:
-        path: "{{local_known_host_path}}"
-        regexp: "^{{os_jumphost_ip}}"
-        state: absent
-      ignore_errors: yes 
-
-    - name: Removing database ip address from local known_hosts file
-      lineinfile:
-        path: "{{local_known_host_path}}"
-        regexp: "^{{os_postgres_ip}}"
-        state: absent
-      ignore_errors: yes 
 
           

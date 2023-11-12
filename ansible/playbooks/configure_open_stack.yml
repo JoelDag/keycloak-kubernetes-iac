@@ -72,32 +72,4 @@
         remote_ip_prefix: 0.0.0.0/0
       with_items: "{{udp.worker}}"
 
-    - name: Creating jumphost
-      os_server: 
-        name: "{{ jumphost_name }}"
-        security_groups: "{{master_security_group}}"
-        image: "{{ os_jumphost_image }}"
-        boot_from_volume: false
-        key_name: "{{ os_key_pair_name }}"
-        flavor: "{{ os_jumphost_flavor }}"
-        network: private_k8s_network
-        floating_ips: "{{ os_jumphost_ip }}"
-        timeout: 300
-      register: "jumphost"
-
-    - name: Adding jumphost to inventory
-      add_host:
-        name: jumphost
-        ansible_host:  "{{os_jumphost_ip}}"
-        groupname: jumphosts
-        ansible_ssh_user: "{{nodes_ssh_user}}"
-        ansible_ssh_private_key_file: "{{ssh_private_key_file}}"
-        ansible_ssh_common_args: "-o StrictHostKeyChecking=no"
-  
-    - name: Wait during jumphost boot
-      wait_for:
-        host: "{{os_jumphost_ip}}"
-        port: 22
-        search_regex: OpenSSH
-          
 

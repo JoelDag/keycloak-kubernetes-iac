@@ -3,6 +3,8 @@ tcp:
   master:
     - min: 22
       max: 22
+    - min: 80
+      max: 80
     - min: 179
       max: 179
     - min: 443
@@ -22,6 +24,8 @@ tcp:
   worker:
     - min: 22
       max: 22
+    - min: 80
+      max: 80
     - min: 10250
       max: 10250
     - min: 10255
