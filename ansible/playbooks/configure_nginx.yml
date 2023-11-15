@@ -44,6 +44,7 @@
   vars_files:
   - ../vars/config.yml
   - ../vars/names.yml
+  - ../vars/nginx-secret.yml
   tasks: 
   - name: Install nginx
     apt:
@@ -53,25 +54,49 @@
   - name: Enable nginx in firewall
     shell: ufw allow 'Nginx HTTP'
 
+  - name: Copy nginx cert
+    copy:
+      content: "{{ fullchain }}"
+      dest: "/etc/ssl/certs/fullchain.pem"
+    tags:
+      test
+
+  - name: copy nginx privkey
+    copy:
+      content: "{{ privKey }}"
+      dest: "/etc/ssl/private/privkey.pem"
+    tags:
+      test
+
   - name: configure nginx
     shell: |
       echo "      
       server {
         listen 80;
+        listen [::]:80;
         server_name {{cluster_domain}};
+        #return 301 http://{{hostvars[worker_node_name_1].ansible_host}}:32443;
         location / {
           proxy_pass http://{{hostvars[worker_node_name_1].ansible_host}}:32080;
           proxy_set_header Host \$host; 
           }
       }
-      #server {
-      #  listen 443;
-      #  server_name {{cluster_domain}};
-      #  location / {
-      #    proxy_pass http://{{hostvars[worker_node_name_1].ansible_host}}:32443;
-      #    proxy_set_header Host \$host; 
-      #    }
-      #}
+      server {
+        listen 443 ssl;
+        listen [::]:443 ssl;
+        server_name {{cluster_domain}};
+
+        ssl_certificate /etc/ssl/certs/fullchain.pem;
+        ssl_certificate_key /etc/ssl/private/privkey.pem;
+        ssl_protocols TLSv1 TLSv1.1 TLSv1.2 TLSv1.3;
+        ssl_ciphers 'ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384';
+        ssl_prefer_server_ciphers on;
+
+        location / {
+          proxy_pass http://{{hostvars[worker_node_name_1].ansible_host}}:32080;
+          proxy_set_header Host \$host; 
+          }
+      }
       " >> /etc/nginx/sites-enabled/default
 
 

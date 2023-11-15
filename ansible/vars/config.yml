@@ -1,6 +1,6 @@
 # required
-ssh_private_key_file: ~/.ssh/example-open_stack-rsa
-os_key_pair_name: MacBook15
+ssh_private_key_file: ~/.ssh/my-openssh.ppk
+os_key_pair_name: test-keypair
 cluster_domain: "*.example.thoma.cloud"
 
 # general
@@ -30,3 +30,4 @@ os_postgres_network: private_k8s_network
 #nginx
 os_nginx_image: Ubuntu Server 22.04 64bit
 os_nginx_flavor: m1.medium
+nginx_ssh_user: ubuntu
