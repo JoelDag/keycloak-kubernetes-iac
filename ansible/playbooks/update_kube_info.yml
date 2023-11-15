@@ -6,7 +6,6 @@
   - ../vars/names.yml
   - ../vars/config.yml
   tasks:
-  
   - name: Removing ssh tunnel file
     file: 
       path: ../k8s-resource/ssh_tunnel.sh
@@ -14,7 +13,7 @@
 
   - name: Inserting command
     lineinfile: 
-      line: ssh -N -i {{ssh_private_key_file}} -L 6443:localhost:6443 {{nodes_ssh_user}}@{{hostvars['k8s-master'].ansible_host}}
+      line: ssh -N -i {{hostvars['k8s-master'].ansible_ssh_private_key_file}} -L 6443:localhost:6443 {{nodes_ssh_user}}@{{hostvars['k8s-master'].ansible_host}}
       create: true
       path: ../k8s-resource/ssh_tunnel.sh
 

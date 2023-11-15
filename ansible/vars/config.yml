@@ -1,6 +1,5 @@
 # required
-ssh_private_key_file: ~/.ssh/my-openssh.ppk
-os_key_pair_name: test-keypair
+os_key_pair_name: MacBook15
 cluster_domain: "*.example.thoma.cloud"
 
 # general
