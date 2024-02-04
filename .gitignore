@@ -1,3 +1,13 @@
 ./ansible/test.yml
 .DS_Store
 .vscode
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.synctex.gz
+*.toc
