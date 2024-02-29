@@ -1,6 +1,6 @@
 # required
-os_key_pair_name: MacBook15
-cluster_domain: "*.example.thoma.cloud"
+os_key_pair_name: test-keypair
+cluster_domain: "*.site.example.org"
 
 # general
 nodes_ssh_user: centos

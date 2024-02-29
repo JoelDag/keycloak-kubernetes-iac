@@ -44,7 +44,7 @@
   vars_files:
   - ../vars/config.yml
   - ../vars/names.yml
-  - ../vars/nginx-secret.yml
+  - ../vars/cert-secret.yml
   tasks: 
   - name: Install nginx
     apt:
@@ -53,20 +53,22 @@
   
   - name: Enable nginx in firewall
     shell: ufw allow 'Nginx HTTP'
+  
+  - name: Install Certbot
+    apt:
+      name: python3-certbot-nginx
+      update_cache: yes
+      state: present
+    tags: 
+      - test
 
-  - name: Copy nginx cert
-    copy:
-      content: "{{ fullchain }}"
-      dest: "/etc/ssl/certs/fullchain.pem"
-    tags:
-      test
-
-  - name: copy nginx privkey
-    copy:
-      content: "{{ privKey }}"
-      dest: "/etc/ssl/private/privkey.pem"
-    tags:
-      test
+  - name: Generate certificate
+    shell: |
+      certbot certonly --standalone --non-interactive --agree-tos --email {{ cert_mail }} --server https://acme.sectigo.com/v2/OV --eab-kid {{ eab_key_identifier }} --eab-hmac-key {{ eab_hmac_key }} --domain {{ domain }} --cert-name {{ cluster_domain }}
+    args:
+      creates: "/etc/letsencrypt/live/{{ domain }}/fullchain.pem"
+    tags: 
+      - test
 
   - name: configure nginx
     shell: |
@@ -86,8 +88,8 @@
         listen [::]:443 ssl;
         server_name {{cluster_domain}};
 
-        ssl_certificate /etc/ssl/certs/fullchain.pem;
-        ssl_certificate_key /etc/ssl/private/privkey.pem;
+        ssl_certificate /etc/letsencrypt/live/{{ domain }}/fullchain.pem;
+        ssl_certificate_key /etc/letsencrypt/live/{{ domain }}/privkey.pem;
         ssl_protocols TLSv1 TLSv1.1 TLSv1.2 TLSv1.3;
         ssl_ciphers 'ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384';
         ssl_prefer_server_ciphers on;
