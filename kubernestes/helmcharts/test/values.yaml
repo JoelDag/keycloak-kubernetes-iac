@@ -3,7 +3,7 @@ namespace: demo-app
 deploymentName: demo-js-app
 serviceName: demo-app-s
 ingressName: demo-app-i
-domain: demo.example.thoma.cloud
+domain: site.example.org
 
 deployment:
   spec:

@@ -51,7 +51,39 @@ resource "helm_release" "keycloak" {
     name  = "externalDatabase.database"
     value = "keycloak"
   }
-
+  set {
+    name  = "production"
+    value = "true"
+  }
+  ## ingress
+  set {
+    name = "ingress.hostname"
+    value = "site.example.org"
+  }
+  set {
+    name  = "ingress.annotations.kubernetes\\.io/ingress\\.class"
+    value = "nginx"
+  }
+  set {
+    name  = "ingress.annotations.cert-manager\\.io/cluster-issuer"
+    value = "letsencrypt-prod"
+  }
+  set {
+    name = "ingress.ingressClassName"
+    value = "nginx"
+  }
+  set {
+    value = "ingress.path"
+    name = "/"
+  }
+  set {
+   name = "proxy"
+   value = "edge"
+  }
+  set {
+    name = "ingress.enabled"
+    value = "true"
+  }
 }
 
 variable "db_password" {

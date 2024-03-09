@@ -31,4 +31,12 @@ resource "helm_release" "nginx-ingress-controller" {
     name  = "controller.nodeSelector.ingressc"
     value = "this"
   }
+  set {
+    name  = "controller.config.use-forwarded-headers"
+    value = "true"
+  }
+  set {
+    name  = "controller.config.forwarded-for-header"
+    value = "X-Forwarded-For"
+  }
 }
