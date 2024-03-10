@@ -84,6 +84,24 @@ resource "helm_release" "keycloak" {
     name = "ingress.enabled"
     value = "true"
   }
+  set {
+    name  = "keycloak.extraArgs"
+    value = "-Dkeycloak.import=/configs/example-realm.json"
+  }
+  # values = [
+  #   <<-EOF
+  #   extraEnvVars:
+  #     - name: KEYCLOAK_IMPORT
+  #       value: "/opt/bitnami/keycloak/data/import/example-realm.json"
+  #   extraVolumes:
+  #     - name: realm-volume
+  #       configMap:
+  #         name: example-realm-config
+  #   extraVolumeMounts:
+  #     - name: realm-volume
+  #       mountPath: "/opt/bitnami/keycloak/data/import"
+  #   EOF
+  # ]
 }
 
 variable "db_password" {

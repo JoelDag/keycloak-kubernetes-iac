@@ -11,10 +11,10 @@ terraform {
 
 provider "helm" {
   kubernetes {
-    config_path = "../ansible/k8s-resource/config"
+    config_path = "../../ansible/k8s-resource/config"
   }
 }
 
 provider "kubernetes" {
-  config_path = "../ansible/k8s-resource/config"
+  config_path = "../../ansible/k8s-resource/config"
 }

@@ -15,14 +15,29 @@
 
 ## Procedure
 
-Apply all kubernetes resources at once
+The process is divided into two stages. First, all Kubernetes resources are deployed. Second, other keycloak configurations are applied. 
+To deploy all Kubernetes resources at once, first change the directories to 'infrastructure' and run terraform as follows
 
 ```sh
+cd infrastructure
 terraform apply -auto-approve
 ```
 
-Remove all kubernetes resources at once
+After the process finished, Keycloak should be available on the domain you've specified.
+Make sure keycloak is available, as it will be configured in the next step.
+To set up further keycloak configuration, change the directory to 'keycloak_config' and run terrafor apply again as follows
+
+```sh
+cd ../keycloak_config
+terraform apply -auto-approve
+```
+
+
+
+Remove all kubernetes resources and keycloak ressources by executing 
 
 ```sh
 terraform destroy -auto-approve
 ```
+
+in both directories 'infrastructure' and 'keycloak_config'
