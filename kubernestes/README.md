@@ -22,6 +22,7 @@ To deploy all Kubernetes resources at once, first change the directories to 'inf
 cd infrastructure
 terraform apply -auto-approve
 ```
+You will be prompted for a database password, make sure you enter the password specified in ansible/vars/posgresql.yml
 
 After the process finished, Keycloak should be available on the domain you've specified.
 Make sure keycloak is available, as it will be configured in the next step.
