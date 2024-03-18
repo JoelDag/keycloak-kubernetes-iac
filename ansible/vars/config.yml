@@ -17,8 +17,8 @@ os_worker_boot_from_volume: no
 os_terminate_volumes_on_delete: yes
 os_master_volume_size: 150
 os_worker_volume_size: 150
-os_master_flavor: m1.large
-os_worker_flavor: m1.large
+os_master_flavor: m1.pilot
+os_worker_flavor: m1.pilot
 
 # postgres
 os_postgres_flavor: m1.large
