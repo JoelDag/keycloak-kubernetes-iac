@@ -7,7 +7,6 @@ variable "db_password" {
 variable "keycloak_ing_hostname" {
   description = "Hostname for Keycloak ingress"
   type        = string
-  sensitive   = true
 }
 
 variable "keycloak_admin_user" {
@@ -42,5 +41,4 @@ variable "keycloak_externalDatabase_database" {
 variable "keycloak_externalDatabase_port" {
   description = "Port of PostgreSQL Database"
   type = string
-  default = "keycloak"
 }
