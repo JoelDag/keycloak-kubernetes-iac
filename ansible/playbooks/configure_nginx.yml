@@ -59,16 +59,12 @@
       name: python3-certbot-nginx
       update_cache: yes
       state: present
-    tags: 
-      - test
 
   - name: Generate certificate
     shell: |
-      certbot certonly --standalone --non-interactive --agree-tos --email {{ cert_mail }} --server https://acme.sectigo.com/v2/OV --eab-kid {{ eab_key_identifier }} --eab-hmac-key {{ eab_hmac_key }} --domain {{ domain }} --cert-name {{ cluster_domain }}
+      certbot certonly --standalone --non-interactive --agree-tos --email {{ cert_mail }} --server https://acme.sectigo.com/v2/OV --eab-kid {{ eab_key_identifier }} --eab-hmac-key {{ eab_hmac_key }} --domain {{ domain }} --domain {{ wildcard_domain }} --cert-name {{ cluster_domain }}
     args:
       creates: "/etc/letsencrypt/live/{{ domain }}/fullchain.pem"
-    tags: 
-      - test
 
   - name: configure nginx
     shell: |
@@ -77,7 +73,7 @@
         listen 80;
         listen [::]:80;
         server_name {{cluster_domain}};
-        return 301 https://$host$request_uri;
+        return 301 https://\$host\$request_uri;
         location / {
           proxy_pass http://{{hostvars[worker_node_name_1].ansible_host}}:32080;
           proxy_set_header Host \$host; 
@@ -97,12 +93,15 @@
         location / {
           proxy_pass http://{{hostvars[worker_node_name_1].ansible_host}}:32080;
           proxy_set_header Host \$host; 
-          proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
-          proxy_set_header   X-Forwarded-Proto $scheme;
-          proxy_set_header   X-Real-IP $remote_addr;
-          proxy_set_header   X-Forwarded-Host   $host;
-          proxy_set_header   X-Forwarded-Server $host;
-          proxy_set_header   X-Forwarded-Port   $server_port;
+          proxy_set_header   X-Forwarded-For \$proxy_add_x_forwarded_for;
+          proxy_set_header   X-Forwarded-Proto \$scheme;
+          proxy_set_header   X-Real-IP \$remote_addr;
+          proxy_set_header   X-Forwarded-Host   \$host;
+          proxy_set_header   X-Forwarded-Server \$host;
+          proxy_set_header   X-Forwarded-Port   \$server_port;
+          proxy_REDACTED_size         256k;
+          proxy_REDACTEDs             4 512k;
+          proxy_busy_REDACTEDs_size   512k;
           }
       }
       " >> /etc/nginx/sites-enabled/default

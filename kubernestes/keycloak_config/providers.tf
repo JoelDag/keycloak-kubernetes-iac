@@ -15,5 +15,5 @@ provider "keycloak" {
 \1"REDACTED"
   url            = "https://site.example.org"
   initial_login  = false
-  client_timeout = 120
+  client_timeout = 60
 }

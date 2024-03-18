@@ -13,5 +13,6 @@ postgresql_security_group: postgresql-ports
 nginx_security_group: nginx_ports
 nginx_name: nginx
 #cert
-domain: site.example.org
+domain: "site.example.org"
+wildcard_domain: "*.site.example.org"
 cert_mail: contact@example.invalid

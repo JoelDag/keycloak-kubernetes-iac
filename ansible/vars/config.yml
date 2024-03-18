@@ -12,8 +12,8 @@ os_external_network_name: University
 os_master_image: CentOS_Stream_8
 os_worker_image: CentOS_Stream_8
 os_jumphost_image: CentOS_Stream_8
-os_master_boot_from_volume: yes
-os_worker_boot_from_volume: yes
+os_master_boot_from_volume: no
+os_worker_boot_from_volume: no
 os_terminate_volumes_on_delete: yes
 os_master_volume_size: 150
 os_worker_volume_size: 150

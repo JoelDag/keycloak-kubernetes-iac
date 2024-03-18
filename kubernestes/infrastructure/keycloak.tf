@@ -21,11 +21,11 @@ resource "helm_release" "keycloak" {
   }
   set {
     name  = "auth.adminPassword"
-    value = "admin"
+    value = var.keycloak_admin_password
   }
   set {
     name  = "auth.adminUser"
-    value = "admin"
+    value = var.keycloak_admin_user
   }
   set {
     name  = "postgresql.enabled"
@@ -33,15 +33,15 @@ resource "helm_release" "keycloak" {
   }
   set {
     name  = "externalDatabase.host"
-    value = "203.0.113.6"
+    value = var.keycloak_externalDatabase_host
   }
   set {
     name  = "externalDatabase.port"
-    value = "5432"
+    value = var.keycloak_externalDatabase_port
   }
   set {
     name  = "externalDatabase.user"
-    value = "keycloak"
+    value = var.keycloak_externalDatabase_user
   }
   set {
     name  = "externalDatabase.password"
@@ -49,7 +49,7 @@ resource "helm_release" "keycloak" {
   }
   set {
     name  = "externalDatabase.database"
-    value = "keycloak"
+    value = var.keycloak_externalDatabase_database
   }
   set {
     name  = "production"
@@ -58,11 +58,15 @@ resource "helm_release" "keycloak" {
   ## ingress
   set {
     name = "ingress.hostname"
-    value = "site.example.org"
+    value = var.keycloak_ing_hostname
   }
   set {
     name  = "ingress.annotations.kubernetes\\.io/ingress\\.class"
     value = "nginx"
+  }
+  set {
+    name  = "ingress.annotations.nginx\\.ingress\\.kubernetes\\.io/proxy-REDACTED-size"
+    value = "128k"
   }
   set {
     name  = "ingress.annotations.cert-manager\\.io/cluster-issuer"
@@ -84,28 +88,4 @@ resource "helm_release" "keycloak" {
     name = "ingress.enabled"
     value = "true"
   }
-  set {
-    name  = "keycloak.extraArgs"
-    value = "-Dkeycloak.import=/configs/example-realm.json"
-  }
-  # values = [
-  #   <<-EOF
-  #   extraEnvVars:
-  #     - name: KEYCLOAK_IMPORT
-  #       value: "/opt/bitnami/keycloak/data/import/example-realm.json"
-  #   extraVolumes:
-  #     - name: realm-volume
-  #       configMap:
-  #         name: example-realm-config
-  #   extraVolumeMounts:
-  #     - name: realm-volume
-  #       mountPath: "/opt/bitnami/keycloak/data/import"
-  #   EOF
-  # ]
-}
-
-variable "db_password" {
-  description = "Database database password for keycloak user, must be the same like decared in ansible/vars/posgresql.yml"
-  type        = string
-  sensitive   = true
 }

@@ -1,20 +1,6 @@
-# provider "keycloak" {
-#   client_id     = "admin-cli"
-#   username      = "admin"
-#   password      = "admin"
-#   url           = "https://site.example.org"
-#   # Prevent the provider from initializing immediately
-#   initial_login = false
-#   client_timeout = 120
-# }
-
-
-
 # Configure your Keycloak realm
 resource "keycloak_realm" "example_realm" {
   provider = keycloak
-
-
   realm   = "example-site"
   enabled = true
 }
