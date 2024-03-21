@@ -3,11 +3,20 @@
 ## Prerequisites
 
 ### Local
+>If you are using an ubuntu deployment host, run setup_ubuntu.sh to install all required Software. 
+The individual configurations are still required.
+
+```sh
+sudo sh setup_ubuntu.sh
+```
+> If you are using another deployment method just follow the instructions below
 
 - VPN Connection to University Network must be active
 - Change working directory to 'ansible'
 - Install ansible locally
 - Install openstacksdk
+
+
 
 ```sh
 pip install openstacksdk
@@ -24,6 +33,7 @@ ansible-galaxy collection install openstack.cloud
 ```sh
 ansible-galaxy collection install community.postgresql
 ```
+> Individual Configuration 
 
 - Insert necessery public keys in ./ssh-depot. (One key in one file. Add a return after key line)
 - The following enviroment variables must be set and availible for ansible
@@ -44,7 +54,6 @@ OS_IDENTITY_API_VERSION=3
 - The following required variables must be set in ./vars/config.yml
 
 ```yml
-local_known_host_path: PATH_TO_LOCAL_KNOWN_HOSTS_FILE
 os_key_pair_name: NAME_OF_SSH_KEY_PAIR_PROVIDED_IN_OPEN_STACK
 ```
 
