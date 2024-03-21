@@ -1,6 +1,7 @@
 # required
 os_key_pair_name: test-keypair
 cluster_domain: "*.site.example.org"
+os_project_name: pilot
 
 # general
 nodes_ssh_user: centos

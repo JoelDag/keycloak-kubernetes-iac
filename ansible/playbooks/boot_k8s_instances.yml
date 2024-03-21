@@ -18,6 +18,8 @@
         volume_size: "{{ os_master_volume_size }}"
         floating_ips: "{{hostvars['k8s-master'].ansible_host}}"
         timeout: 300
+        auth:
+          project_name: "{{ os_project_name }}"
       register: "master"
     
     
@@ -34,6 +36,8 @@
         volume_size: "{{ os_worker_volume_size }}"
         floating_ips: "{{hostvars[item].ansible_host}}"
         timeout: 300
+        auth:
+          project_name: "{{ os_project_name }}"
       register: "instances"
       with_items: "{{hostvars}}"
       when: '"kubernetes_worker_nodes" in hostvars[item].group_names'
