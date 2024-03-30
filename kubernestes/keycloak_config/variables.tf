@@ -33,3 +33,8 @@ variable "oidc_client_client_authenticator_type" {
   type = string
   default = "client-secret"
 }
+
+variable "example_site_saml_idp_signing_certificate" {
+  description = "The publicly accessible certificate of idp in PEM format that must be used to check for signatures. Multiple certificates can be entered, separated by comma (,)."
+  type = string
+}
