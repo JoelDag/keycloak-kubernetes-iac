@@ -9,8 +9,8 @@ echo "Install Pip --------------------------------------------------------------
 apt install -y python3-pip
 echo "Install Ansible -------------------------------------------------------------------------------------"
 apt install -y ansible
-echo "Install Python Package openstack --------------------------------------------------------------------"
-pip3 install openstack
+echo "Install Python Package openstacksdk --------------------------------------------------------------------"
+pip3 install openstacksdk
 #Terraform
 echo "Install Terraform -----------------------------------------------------------------------------------"
 apt-get update &&  apt-get install -y gnupg software-properties-common
