@@ -38,3 +38,23 @@ variable "example_site_saml_idp_signing_certificate" {
   description = "The publicly accessible certificate of idp in PEM format that must be used to check for signatures. Multiple certificates can be entered, separated by comma (,)."
   type = string
 }
+
+variable "master_admin_username" {
+  description = "Username of the admin user which will be created in master realm "
+  type = string
+}
+
+variable "master_admin_firstname" {
+  description = "Firstname of the admin user which will be created in master realm "
+  type = string
+}
+
+variable "master_admin_lastname" {
+  description = "Lastname of the admin user which will be created in master realm "
+  type = string
+}
+
+variable "master_admin_password" {
+  description = "Password of the admin user which will be created in master realm "
+  type = string
+}

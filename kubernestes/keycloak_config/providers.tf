@@ -17,3 +17,18 @@ provider "keycloak" {
   initial_login  = false
   client_timeout = 60
 }
+
+##Admin user
+resource "keycloak_user" "admin_user" {
+  realm_id = "master"
+  username = var.master_admin_username
+  email = var.master_admin_username
+
+  first_name = var.master_admin_firstname
+  last_name = var.master_admin_lastname
+  
+  initial_password {
+    value     = var.master_admin_password
+    temporary = false
+  }
+}
