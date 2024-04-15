@@ -22,8 +22,6 @@ resource "keycloak_attribute_importer_identity_provider_mapper" "example_site_id
   }
 }
 
-
-
 resource "keycloak_attribute_importer_identity_provider_mapper" "example_site_idp_userName_mapper" {
   realm                   = keycloak_realm.example_realm.id
   name                    = "userName-attribute-importer"
@@ -52,7 +50,7 @@ resource "keycloak_attribute_importer_identity_provider_mapper" "example_site_id
 resource "keycloak_attribute_to_role_identity_provider_mapper" "realm_saml_example_site_idp_role_mapper_student" {
   realm                   = keycloak_realm.example_realm.id
   identity_provider_alias = keycloak_saml_identity_provider.example_site_idp_saml_provider.alias
-  name                    = "example-site-staff_mapper"
+  name                    = "example-site-student_mapper"
   role                    = keycloak_role.example-site-student.name
   attribute_name          = "eduPersonScopedAffiliation"
   attribute_value         = "contact@example.invalid"
@@ -62,28 +60,28 @@ resource "keycloak_attribute_to_role_identity_provider_mapper" "realm_saml_examp
   }
 }
 
-# resource "keycloak_attribute_to_role_identity_provider_mapper" "realm_saml_example_site_idp_role_mapper_lecturer" {
-#   realm                   = keycloak_realm.example_realm.id
-#   identity_provider_alias = var.keycloak_saml_identity_provider_alias
-#   name                    = "example-site-staff_mapper"
-#   role                    = keycloak_role.example-site-lecturer.name
-#   attribute_name          = "eduPersonScopedAffiliation"
-#   attribute_value         = "contact@example.invalid"
+resource "keycloak_attribute_to_role_identity_provider_mapper" "realm_saml_example_site_idp_role_mapper_lecturer" {
+  realm                   = keycloak_realm.example_realm.id
+  identity_provider_alias = keycloak_saml_identity_provider.example_site_idp_saml_provider.alias
+  name                    = "example-site-lecturer_mapper"
+  role                    = keycloak_role.example-site-lecturer.name
+  attribute_name          = "eduPersonScopedAffiliation"
+  attribute_value         = "contact@example.invalid"
 
-#   extra_config = {
-#     syncMode = "INHERIT"
-#   }
-# }
+  extra_config = {
+    syncMode = "INHERIT"
+  }
+}
 
-# resource "keycloak_attribute_to_role_identity_provider_mapper" "realm_saml_example_site_idp_role_mapper_staff" {
-#   realm                   = keycloak_realm.example_realm.id
-#   identity_provider_alias = var.keycloak_saml_identity_provider_alias
-#   name                    = "example-site-staff_mapper"
-#   role                    = keycloak_role.example-site-staff.name
-#   attribute_name          = "eduPersonScopedAffiliation"
-#   attribute_value         = "@site.example.org"
+resource "keycloak_attribute_to_role_identity_provider_mapper" "realm_saml_example_site_idp_role_mapper_staff" {
+  realm                   = keycloak_realm.example_realm.id
+  identity_provider_alias = keycloak_saml_identity_provider.example_site_idp_saml_provider.alias
+  name                    = "example-site-staff_mapper"
+  role                    = keycloak_role.example-site-staff.name
+  attribute_name          = "eduPersonScopedAffiliation"
+  attribute_value         = "@site.example.org"
 
-#   extra_config = {
-#     syncMode = "INHERIT"
-#   }
-# }
+  extra_config = {
+    syncMode = "INHERIT"
+  }
+}
