@@ -6,7 +6,6 @@ resource "keycloak_saml_identity_provider" "example_site_idp_saml_provider" {
     entity_id                  = "https://site.example.org/realms/example-site"
     single_sign_on_service_url = "https://site.example.org/idp/profile/SAML2/POST/SSO"
     single_logout_service_url  = "https://site.example.org/idp/profile/SAML2/POST/SLO"
-    #provider_id                = "https://idp-example-site.deshibboleth/idp/"
 
     backchannel_supported      = true
     post_binding_response      = true
