@@ -1,5 +1,0 @@
-kubernetes_version: "1.29.3"
-containerd_version: "1.6.24"
-yum_utils_version: "4.0.21"
-firewalld_version: "0.9.11"
-calico_version: "3.26.3"

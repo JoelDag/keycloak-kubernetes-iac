@@ -1,9 +1,0 @@
----
-- hosts: kubernetes_master_nodes
-  become: yes
-  vars_files:
-  - ../vars/names.yml
-  tasks:
-  - name: Set kubernetes label for nginx
-    become: false 
-    shell: kubectl label nodes {{worker_node_name}}1 ingressc=this 

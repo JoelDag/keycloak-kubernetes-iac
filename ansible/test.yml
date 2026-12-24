@@ -1,9 +1,0 @@
----
-- hosts: localhost
-  vars_files:
-    - vars/config.yml
-  tasks:
-
-    - debug: 
-        msg: "{{hostvars['k8s-master'].ansible_host}}"
-  
