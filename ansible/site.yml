@@ -1,0 +1,158 @@
+---
+- name: Check dedicated pilot hosts
+  hosts: cluster:database
+  tasks:
+    - name: Require Ubuntu 24.04 on x86 and one node per group
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.distribution == 'Ubuntu'
+          - ansible_facts.distribution_version == '24.04'
+          - ansible_facts.architecture == 'x86_64'
+          - groups.cluster | length == 1
+          - groups.database | length == 1
+          - groups.cluster[0] != groups.database[0]
+
+- name: Bootstrap a single K3s server with bundled Traefik
+  hosts: cluster
+  become: true
+  tasks:
+    - name: Install the verified server binary
+      ansible.builtin.get_url:
+        url: https://github.com/k3s-io/k3s/releases/download/v1.37.4%2Bk3s1/k3s
+        checksum: sha256:ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107
+        dest: /usr/local/bin/k3s
+        mode: "0755"
+      notify: Restart K3s
+
+    - name: Configure server and encrypt Kubernetes secrets at rest
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/k3s.service
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=K3s server
+          Wants=network-online.target
+          After=network-online.target
+          [Service]
+          Type=notify
+          Delegate=yes
+          KillMode=process
+          Restart=always
+          RestartSec=5
+          TimeoutStartSec=0
+          ExecStartPre=-/sbin/modprobe br_netfilter
+          ExecStartPre=-/sbin/modprobe overlay
+          ExecStart=/usr/local/bin/k3s server --secrets-encryption --write-kubeconfig-mode=600
+          [Install]
+          WantedBy=multi-user.target
+      notify: Restart K3s
+
+    - name: Apply server changes
+      ansible.builtin.meta: flush_handlers
+
+    - name: Enable the Kubernetes service
+      ansible.builtin.systemd_service:
+        name: k3s
+        enabled: true
+        state: started
+
+    - name: Wait for local API readiness
+      ansible.builtin.command: /usr/local/bin/k3s kubectl get --raw=/readyz
+      changed_when: false
+      register: api
+      retries: 30
+      delay: 5
+      until: api.rc == 0
+  handlers:
+    - name: Restart K3s
+      ansible.builtin.systemd_service:
+        name: k3s
+        daemon_reload: true
+        state: restarted
+
+- name: Configure a dedicated PostgreSQL 16 host
+  hosts: database
+  become: true
+  vars:
+    pg_dir: /etc/postgresql/16/main
+    db_password: "{{ lookup('ansible.builtin.env', 'SSO_DB_PASSWORD') }}"
+  tasks:
+    - name: Require credentials and IPv4 inventory addresses
+      ansible.builtin.assert:
+        that:
+          - db_password | length >= 32
+          - hostvars[groups.cluster[0]].ansible_host is match('^[0-9.]+$')
+          - ansible_host is match('^[0-9.]+$')
+      no_log: true
+
+    - name: Install supported distribution packages with security updates
+      ansible.builtin.apt:
+        update_cache: true
+        name: [postgresql-16, python3-psycopg2, acl]
+        state: present
+
+    - name: Install server certificate and private key
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ pg_dir }}/{{ item.name }}"
+        owner: postgres
+        group: postgres
+        mode: "0600"
+      loop:
+        - {src: "{{ db_cert_file }}", name: server.crt}
+        - {src: "{{ db_key_file }}", name: server.key}
+      no_log: true
+      notify: Restart database
+
+    - name: Limit the listener to the database interface
+      ansible.builtin.copy:
+        dest: "{{ pg_dir }}/conf.d/sso.conf"
+        mode: "0644"
+        content: |
+          listen_addresses = '{{ ansible_host }}'
+          ssl = on
+          ssl_cert_file = '{{ pg_dir }}/server.crt'
+          ssl_key_file = '{{ pg_dir }}/server.key'
+          password_encryption = 'scram-sha-256'
+      notify: Restart database
+
+    - name: Permit only local administration and the cluster database connection
+      ansible.builtin.copy:
+        dest: "{{ pg_dir }}/pg_hba.conf"
+        owner: postgres
+        group: postgres
+        mode: "0640"
+        content: |
+          local all postgres peer
+          hostssl keycloak keycloak {{ hostvars[groups.cluster[0]].ansible_host }}/32 scram-sha-256
+      notify: Restart database
+
+    - name: Activate database configuration
+      ansible.builtin.meta: flush_handlers
+
+    - name: Enable PostgreSQL
+      ansible.builtin.systemd_service:
+        name: postgresql@16-main
+        state: started
+        enabled: true
+
+    - name: Configure application ownership
+      become: true
+      become_user: postgres
+      block:
+        - name: Create restricted login
+          community.postgresql.postgresql_user:
+            name: keycloak
+            password: "{{ db_password }}"
+            role_attr_flags: LOGIN,NOSUPERUSER,NOCREATEDB,NOCREATEROLE
+          no_log: true
+
+        - name: Create application database
+          community.postgresql.postgresql_db:
+            name: keycloak
+            owner: keycloak
+  handlers:
+    - name: Restart database
+      ansible.builtin.systemd_service:
+        name: postgresql@16-main
+        state: restarted

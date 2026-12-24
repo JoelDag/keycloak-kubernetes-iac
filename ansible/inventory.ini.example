@@ -1,0 +1,9 @@
+[cluster]
+server ansible_host=192.0.2.10
+[database]
+db ansible_host=192.0.2.11
+[database:vars]
+db_cert_file=/secure/server.crt
+db_key_file=/secure/server.key
+[all:vars]
+ansible_user=ubuntu
