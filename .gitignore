@@ -11,3 +11,6 @@ crash*.log
 *.local.*
 .ansible/
 __pycache__/
+*.env
+*.dump
+*.local

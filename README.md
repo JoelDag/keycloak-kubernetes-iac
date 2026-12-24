@@ -1,41 +1,58 @@
-# Identity management with keycloak deployed on kubernetes
+# Keycloak SSO on Kubernetes
 
-[Deploying Kubernetes cluster and a postgresql database with ansible](ansible/README.md)
+Give people access with their existing identity and manage sign-in rules, groups and application access as reviewed code.
 
-[Applying Kubernetes Resources with terraform](kubernetes/README.md)
+[![CI](https://github.com/JoelDag/keycloak-kubernetes-iac/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JoelDag/keycloak-kubernetes-iac/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-| Path                                                    | Description                                                                                                        | Size    | Origin | Licence | Comment
-|---------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|---------|--------|---------|--------|
-| ./ansible                                               | All files for configuring nodes and deploying the kubernetes cluster                                               | 201 KB  | |||
-| ./ansible/k8s-resource/calico.yaml                      | Kubernetes CRD for calico CNI configuration                                                                        | 4 KB    | https://docs.tigera.io/calico/latest/getting-started/kubernetes/self-managed-onprem/config-options| Apache License Version 2.0||
-| ./ansible/k8s-resource/config                           | Kube-config for accessing kubernetes cluster via kubectl (will be upated after cluster deployment)                 | 8 KB    | |||
-| ./ansible/k8s-resource/ssh_tunnel.sh                    | Shell script for openning a ssh port forward for using kubectl/ terraform                                          | 4 KB    | |||
-| ./ansible/playbooks                                     | All runnable ansible scripts                                                                                       | 49 KB   | |||
-| ./ansible/ssh-depot                                     | A directory where all ssh pubblic keys should be placed which should be distributed to all nodes spawned by ansible | 16 KB   | |||
-| ./ansible/vars/config.yml                               | General configuration file                                                                                         | 4 KB    | |||
-| ./ansible/vars/join_token                               | Temporary file which contains the join token for kubernetes worker nodes                                           | 8 KB    | |||
-| ./ansible/vars/names.yml                                | Name conventions                                                                                                   | 4 KB    | |||
-| ./ansible/vars/nginx-secret.yml                         | ssl certificate (encrypted)                                                                                        | 33 KB   | |||
-| ./ansible/vars/postgresql.yml                           | posgresql login data (encrypted)                                                                                   | 4 KB    | |||
-| ./ansible/vars/variables.yml                            | Helper variables                                                                                                   | 4 KB    | |||
-| ./ansible/vars/versions.yml                             | Version management                                                                                                 | 4 KB    | |||
-| ./ansible/ansible.cfg                                   | Main ansible config file                                                                                           | 20 KB   | |||
-| ./ansible/destroy.yml                                   | Destroys nodes created by ansible                                                                                  | 4 KB    | |||
-| ./ansible/get_access.yml                                | Updates local kube-config and ssh-tunnel.sh located in k8s-resource                                                | 4 KB    | |||
-| ./ansible/hosts                                         | Ansible hosts configuration                                                                                        | 4 KB    | |||
-| ./ansible/init.yml                                      | Playbook collection running required playbooks for configuring infrstructure (kubernetes, nginx, postgresql ...)   | 4 KB    | |||
-| ./ansible/README.md                                     | Documentation                                                                                                      | 4 KB    | |||
-|                                                         |                                                                                                                    |         | |||
-| ./kubernetes                                            | All files regarding deploying kubernetes objects                                                                   | 114 MB  | |||
-| ./kubernetes/infratructure/helmcharts/cluster_issuer    | Helm Chart for deploying cluster issuer                                                                            | 12 KB   | |||
-| ./kubernetes/infratructure/certmanager.tf               | Terraform Script for deploying certmanager                                                                         | 4 KB    | |||
-| ./kubernetes/infratructure/keycloak.tf                  | Terraform Script for deploying keycloak                                                                            | 4 KB    | |||
-| ./kubernetes/infratructure/niginx_ingress_controller.tf | Terraform Script for deploying Nginx Ingress Controller                                                            | 4 KB    | |||
-| ./kubernetes/infratructure/providers.tf                 | Terraform providers definition                                                                                     | 4 KB    | |||
-| ./kubernetes/keycloak_config                            | Terraform skripts that configures reamls, roles, and the shibboleth ipd of the keycloak instance                   | 4 KB    | |||
-| ./kubernetes/README.md                                  | Documentation                                                                                                      | 4 KB    | |||
-| ./os-controller-config                                  | Setup sigle sign on for an openstack controller                                                                    | 4 KB    | |||
-| ./schriftliche Ausarbeitung                             | Latex files of student research project                                                                            | 13.7 MB | |||
-| ./cron_clean_playground.py                              | Python skript which deletes all created object of openstack playground enviroment                                  | 4 KB    | |||
-| ./setup_ubuntu.sh                                       | Initial setup for new ubuntu vm/deploymenthost (installs all packages needed for this project)                     | 4 KB    | |||
-| ./LICENSE                                               | License of this project                                                                                            | 4 KB    | |||
+## From a manual queue to first sign-in
+
+OpenStack accounts were created by hand. Getting access took up to about two weeks.
+
+Based on an identity platform built for a German university and proven in a pilot on an identical copy of its production OpenStack environment. First access dropped from two weeks to a few seconds.
+
+In that pilot, Keycloak brokered the existing Shibboleth identity. On first sign-in, OpenStack created the user and assigned a project and role. Production adoption is undocumented. The timing describes the original pilot.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  IdP["Existing identity provider"] -->|SAML| KC
+  subgraph Kubernetes
+    Edge["Traefik"] -->|TLS passthrough| KC["Keycloak"]
+    CM["cert-manager"] -->|Certificate| KC
+  end
+  User["Browser"] -->|HTTPS| Edge
+  KC -->|TLS| PG[("PostgreSQL")]
+  KC -->|OIDC| App["Application or OpenStack"]
+  subgraph Automation
+    TF["Terraform + Helm"] --> KC
+    A["Ansible"] --> PG
+  end
+```
+
+## Try the login locally
+
+Use an isolated Docker host with no other kind cluster, port 8443 free and the [pinned tools](examples/kind/README.md) on PATH. No cloud account needed.
+
+```sh
+make demo
+make demo-test
+make demo-clean
+```
+
+Look for five PASS lines covering discovery over HTTPS, token issuance, UserInfo, the inherited `member` role and wrong-password rejection. Cleanup deletes the disposable cluster, database and local credentials.
+
+## What you can reuse
+
+| Included | Adapt with the client |
+| --- | --- |
+| [Keycloak and PostgreSQL demo](examples/kind/README.md) | Browser flow, callback URLs and session policy |
+| [TLS deployment and realm automation](docs/deploy.md) | DNS, certificates, secret storage, SAML metadata and entitlements |
+| [OpenStack VM example](examples/openstack/README.md) and Ubuntu playbook | Network, host sizing, Keystone mapping and Horizon configuration |
+
+The demo uses a temporary password grant on loopback. The client configuration uses authorization code flow. The VM, ingress, external database and federation paths have static checks only. The reference topology has a single server and database. See the [adoption guide](docs/adoption-guide.md), [operations checklist](docs/operations.md) and [security policy](SECURITY.md).
+
+## Origin and credits
+
+Joel Dag and Moritz Thoma built the original 2023/24 project. This reusable reference implementation retains the [MIT license](LICENSE). The history was cleaned of confidential data for publication. Some historical commits are empty following that cleanup.

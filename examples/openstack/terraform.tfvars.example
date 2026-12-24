@@ -1,0 +1,7 @@
+network_id = "replace-with-private-network-uuid"
+image_id   = "replace-with-ubuntu-24-04-amd64-uuid"
+key_pair   = "pilot-operator"
+nodes = {
+  cluster  = { flavor_id = "cluster-flavor-id", security_group = "restricted-cluster" }
+  database = { flavor_id = "database-flavor-id", security_group = "restricted-database" }
+}

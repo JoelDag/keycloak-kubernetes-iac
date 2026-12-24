@@ -1,0 +1,11 @@
+url           = "https://sso.example.org"
+realm         = "access"
+client        = "portal"
+redirect_uris = ["https://portal.example.org/oidc/callback"]
+# Optional, public signing certificate from verified SAML metadata
+# saml = {
+#   sso_url             = "https://idp.example.org/sso"
+#   signing_certificate = "replace-with-certificate-body"
+#   attribute           = "entitlement"
+#   value               = "portal-member"
+# }

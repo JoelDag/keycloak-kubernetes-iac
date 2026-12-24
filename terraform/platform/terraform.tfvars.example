@@ -1,0 +1,5 @@
+kubeconfig = "~/.kube/pilot"
+hostname   = "sso.example.org"
+issuer     = "approved-issuer"
+database   = { host = "db.example.org" }
+bootstrap  = false
