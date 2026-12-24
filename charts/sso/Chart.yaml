@@ -1,0 +1,5 @@
+apiVersion: v2
+name: sso
+description: TLS Keycloak with an optional disposable PostgreSQL backend
+version: 0.1.0
+appVersion: "26.8.4"

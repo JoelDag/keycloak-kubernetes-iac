@@ -1,0 +1,110 @@
+{{- $host := required "set hostname" .Values.hostname -}}
+{{- $db := .Values.database -}}
+{{- if and .Values.demo (ne $host "127.0.0.1") }}{{ fail "demo requires loopback" }}{{ end }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: sso
+spec:
+  selector: {app: sso}
+  ports:
+    - {name: https, port: 443, targetPort: 8443}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sso
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: sso}
+  template:
+    metadata:
+      labels: {app: sso}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: keycloak
+          image: {{ .Values.image | quote }}
+          args: [start]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {cpu: "2", memory: 1280Mi}
+          ports:
+            - {name: https, containerPort: 8443}
+          env:
+            - {name: KC_HOSTNAME, value: "https://{{ $host }}{{ if .Values.demo }}:8443{{ end }}"}
+            - {name: KC_HTTPS_CERTIFICATE_FILE, value: /tls/tls.crt}
+            - {name: KC_HTTPS_CERTIFICATE_KEY_FILE, value: /tls/tls.key}
+            - {name: KC_HEALTH_ENABLED, value: "true"}
+            - {name: KC_CACHE, value: local}
+            - {name: KC_DB, value: postgres}
+            - name: KC_DB_URL
+              {{- if .Values.demo }}
+              value: jdbc:postgresql://db:5432/keycloak
+              {{- else }}
+              value: "jdbc:postgresql://{{ required "set database.host" $db.host }}:{{ $db.port }}/{{ $db.name }}?sslmode=verify-full&sslrootcert=/ca/ca.crt"
+              {{- end }}
+            - {name: KC_DB_USERNAME, value: {{ $db.user | quote }}}
+            - name: KC_DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.credentials }}, key: db}
+            {{- if .Values.bootstrap }}
+            - {name: KC_BOOTSTRAP_ADMIN_USERNAME, value: bootstrap}
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.credentials }}, key: admin}
+            {{- end }}
+          volumeMounts:
+            - {name: tls, mountPath: /tls, readOnly: true}
+            {{- if not .Values.demo }}
+            - {name: ca, mountPath: /ca, readOnly: true}
+            {{- end }}
+          startupProbe:
+            httpGet: {scheme: HTTPS, port: 9000, path: /health/started}
+            periodSeconds: 5
+            failureThreshold: 72
+            timeoutSeconds: 4
+          readinessProbe:
+            httpGet: {scheme: HTTPS, port: 9000, path: /health/ready}
+            timeoutSeconds: 4
+          livenessProbe:
+            httpGet: {scheme: HTTPS, port: 9000, path: /health/live}
+            timeoutSeconds: 4
+      volumes:
+        - name: tls
+          secret: {secretName: sso-tls}
+        {{- if not .Values.demo }}
+        - name: ca
+          secret: {secretName: {{ $db.caSecret }}}
+        {{- end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sso
+spec:
+  podSelector:
+    matchLabels: {app: sso}
+  policyTypes: [Ingress]
+  {{- if .Values.demo }}
+  ingress: []
+  {{- else }}
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.ingressNamespace }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports: [{port: 8443}]
+  {{- end }}

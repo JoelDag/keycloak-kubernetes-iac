@@ -1,0 +1,13 @@
+hostname: ""
+credentials: sso-credentials
+bootstrap: false
+image: quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
+database:
+  host: ""
+  port: 5432
+  name: keycloak
+  user: keycloak
+  caSecret: postgres-ca
+demo: false
+ingressNamespace: kube-system
+issuer: ""
