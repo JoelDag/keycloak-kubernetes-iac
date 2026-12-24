@@ -36,6 +36,7 @@ spec:
             requests: {cpu: 100m, memory: 128Mi}
             limits: {cpu: "1", memory: 384Mi}
           env:
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
             - {name: POSTGRES_USER, value: keycloak}
             - name: POSTGRES_PASSWORD
               valueFrom:
